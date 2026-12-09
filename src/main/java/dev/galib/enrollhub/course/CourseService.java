@@ -69,10 +69,10 @@ public class CourseService {
     @Transactional
     public CourseResponse update(Long id, CourseRequest req) {
         Course course = courses.findByIdForUpdate(id).orElseThrow(() -> notFound(id));
-        long enrolled = enrollments.countByCourseIdAndStatus(id, EnrollmentStatus.ENROLLED);
+        long enrolled = enrollments.countSeatsTaken(id);
         if (req.capacity() < enrolled) {
             throw new BusinessRuleException("CAPACITY_BELOW_ENROLLED",
-                    "Capacity cannot be lower than the " + enrolled + " students already enrolled.");
+                    "Capacity cannot be lower than the " + enrolled + " seats already taken.");
         }
         boolean grew = req.capacity() > course.getCapacity();
         course.update(req.title().trim(), req.description(), req.credits(), req.capacity(), req.term().toUpperCase(),
@@ -122,7 +122,7 @@ public class CourseService {
     }
 
     CourseResponse toResponse(Course c) {
-        long enrolled = enrollments.countByCourseIdAndStatus(c.getId(), EnrollmentStatus.ENROLLED);
+        long enrolled = enrollments.countSeatsTaken(c.getId());
         long waitlisted = enrollments.countByCourseIdAndStatus(c.getId(), EnrollmentStatus.WAITLISTED);
         List<PrerequisiteRef> prereqs = c.getPrerequisites().stream()
                 .sorted(Comparator.comparing(Course::getCode))

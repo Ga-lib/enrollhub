@@ -127,6 +127,12 @@ class EnrollmentApiTest {
     }
 
     @Test
+    void webClientIsServedWithoutLogin() throws Exception {
+        mvc.perform(get("/")).andExpect(status().isOk());
+        mvc.perform(get("/assets/app.js")).andExpect(status().isOk());
+    }
+
+    @Test
     void registerCreatesAStudentAndRejectsDuplicateEmail() throws Exception {
         String body = json.writeValueAsString(Map.of("email", "new@test.dev", "password", "Passw0rd1",
                 "fullName", "New Student"));
@@ -192,6 +198,17 @@ class EnrollmentApiTest {
                 .andExpect(jsonPath("$[0].status").value("ENROLLED"));
         mvc.perform(get("/api/me/enrollments").header("Authorization", bearer(carolToken)))
                 .andExpect(jsonPath("$[0].waitlistPosition").value(1));
+    }
+
+    @Test
+    void gradedStudentsKeepTheirSeat() throws Exception {
+        long id = simpleCourse("CSE207", 1);
+        long enrollment = enrollmentId(enroll(aliceToken, id));
+        enroll(bobToken, id).andExpect(jsonPath("$.status").value("WAITLISTED"));
+        mvc.perform(put("/api/enrollments/" + enrollment + "/grade").header("Authorization", bearer(instructorToken))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"grade\":\"A\"}"));
+        mvc.perform(get("/api/courses/" + id)).andExpect(jsonPath("$.seatsLeft").value(0))
+                .andExpect(jsonPath("$.waitlisted").value(1));
     }
 
     @Test

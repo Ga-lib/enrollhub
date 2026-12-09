@@ -102,7 +102,7 @@ public class EnrollmentService {
                             + e.getCourse().getCode() + " (" + describe(e.getCourse()) + ").");
                 });
 
-        long seatsTaken = enrollments.countByCourseIdAndStatus(courseId, EnrollmentStatus.ENROLLED);
+        long seatsTaken = enrollments.countSeatsTaken(courseId);
         EnrollmentStatus status = seatsTaken < course.getCapacity() ? EnrollmentStatus.ENROLLED
                 : EnrollmentStatus.WAITLISTED;
         Enrollment saved = enrollments.save(new Enrollment(student, course, status));
@@ -133,7 +133,7 @@ public class EnrollmentService {
     /** Fills free seats from the waitlist in the order students joined it. Caller must hold the course lock. */
     @Transactional
     public void promoteWaitlist(Course course) {
-        long enrolled = enrollments.countByCourseIdAndStatus(course.getId(), EnrollmentStatus.ENROLLED);
+        long enrolled = enrollments.countSeatsTaken(course.getId());
         for (Enrollment next : enrollments.findWaitlist(course.getId())) {
             if (enrolled >= course.getCapacity()) {
                 break;

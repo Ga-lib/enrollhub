@@ -11,6 +11,14 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
 
     long countByCourseIdAndStatus(Long courseId, EnrollmentStatus status);
 
+    /** Seats in use: enrolled students plus those already graded (they stay in the course for the term). */
+    @Query("""
+            select count(e) from Enrollment e where e.course.id = :courseId
+              and e.status in (dev.galib.enrollhub.enrollment.EnrollmentStatus.ENROLLED,
+                               dev.galib.enrollhub.enrollment.EnrollmentStatus.COMPLETED)
+            """)
+    long countSeatsTaken(@Param("courseId") Long courseId);
+
     boolean existsByCourseId(Long courseId);
 
     @Query("""

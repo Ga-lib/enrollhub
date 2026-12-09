@@ -6,11 +6,11 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-**A REST API for university course enrollment.** Students browse the catalogue and enroll. The API enforces the real-world rules: **prerequisites, seat limits with an automatic waitlist, timetable clashes and a credit limit per term**. Instructors grade their students, and students get a timetable and a GPA transcript.
+**A course enrollment system: a Spring Boot REST API with a built-in web app.** Students browse the catalogue and enroll. The API enforces the real-world rules: **prerequisites, seat limits with an automatic waitlist, timetable clashes and a credit limit per term**. Instructors grade their students, and students get a timetable and a GPA transcript.
 
-Built with **Spring Boot 3, Spring Security (JWT), Spring Data JPA, Flyway and PostgreSQL**, documented with OpenAPI/Swagger, covered by integration tests and shipped with Docker.
+Built with **Spring Boot 3, Spring Security (JWT), Spring Data JPA, Flyway and PostgreSQL**, documented with OpenAPI/Swagger, covered by integration tests and shipped with Docker. A lightweight web client (plain HTML, CSS and JavaScript, no build step) is served by the same app.
 
-![Swagger UI](docs/swagger-overview.jpg)
+![Course catalogue](docs/ui-catalogue.jpg)
 
 ## Highlights
 
@@ -23,6 +23,22 @@ Built with **Spring Boot 3, Spring Security (JWT), Spring Data JPA, Flyway and P
 | **Clean errors** | Every error is an **RFC 9457 Problem Detail** with a stable machine-readable `code` (e.g. `SCHEDULE_CLASH`, `PREREQUISITES_NOT_MET`) and per-field validation messages. |
 | **Database** | Versioned **Flyway** migrations, constraints and indexes. H2 (PostgreSQL mode) for zero-setup dev and tests; PostgreSQL in Docker. |
 | **Docs & ops** | Swagger UI, Actuator health checks, multi-stage Dockerfile (non-root user), Docker Compose, GitHub Actions CI. |
+
+## Web app
+
+Open **http://localhost:8080** and pick a demo account. The web client only calls the public REST API, so everything it shows (seat counts, waitlist positions, error codes) comes straight from the backend.
+
+| Student: weekly timetable | Student: transcript and GPA |
+|---|---|
+| ![Timetable](docs/ui-timetable.jpg) | ![Transcript](docs/ui-transcript.jpg) |
+
+| Instructor: roster with grading | Sign in |
+|---|---|
+| ![Roster](docs/ui-roster.jpg) | ![Login](docs/ui-login.jpg) |
+
+- **Students** browse the catalogue, enroll or join a waitlist, drop courses, and see their timetable and transcript.
+- **Instructors** see their own courses, open rosters (with waitlist positions) and record grades.
+- **Admins** open, close or archive courses and see every roster.
 
 ## Quick start
 
@@ -38,7 +54,7 @@ mvn spring-boot:run           # or press Run in your IDE (main class: EnrollHubA
 docker compose up --build
 ```
 
-Then open **http://localhost:8080/swagger-ui.html**.
+Then open **http://localhost:8080** for the web app, or **http://localhost:8080/swagger-ui.html** for the interactive API docs.
 
 Demo data is loaded on the first start:
 
@@ -47,6 +63,8 @@ Demo data is loaded on the first start:
 | Admin | `admin@enrollhub.dev` | `Admin#123` |
 | Instructor | `instructor@enrollhub.dev` | `Teach#123` |
 | Student | `student@enrollhub.dev` | `Student#123` |
+
+![Swagger UI](docs/swagger-overview.jpg)
 
 In Swagger: call **POST /api/auth/login**, copy `accessToken`, click **Authorize** and paste it.
 
@@ -119,11 +137,13 @@ dev.galib.enrollhub
 ├── user/          User entity, admin user management
 ├── common/        RFC 9457 error handling, paging DTO, domain exceptions
 └── config/        OpenAPI, demo data seeder
+
+src/main/resources/static/   web client (index.html + assets/app.js, app.css)
 ```
 
 ```mermaid
 flowchart LR
-    C[Client / Swagger] -->|JWT| F[Spring Security<br/>resource server]
+    C[Web app / Swagger] -->|JWT| F[Spring Security<br/>resource server]
     F --> R[REST controllers<br/>validation]
     R --> S[Services<br/>enrollment rules · locking]
     S --> J[Spring Data JPA]
