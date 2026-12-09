@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: enrollhub
+  datasource:
+    # default: in-memory H2 (PostgreSQL mode), zero setup. Use the "postgres" profile for a real database.
+    url: jdbc:h2:mem:enrollhub;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+  data:
+    web:
+      pageable:
+        max-page-size: 100
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: 8080
+  error:
+    include-stacktrace: never
+
+app:
+  seed-demo-data: true
+  enrollment:
+    max-credits-per-term: 18
+  jwt:
+    # demo key only; set APP_JWT_SECRET in any real deployment (base64, >= 32 bytes)
+    secret: ${APP_JWT_SECRET:ZGV2LW9ubHktc2VjcmV0LWNoYW5nZS1tZS1pbi1wcm9kdWN0aW9uLTEyMzQ1Ng==}
+    ttl: 2h
+    issuer: enrollhub
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: method
+    persist-authorization: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

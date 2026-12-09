@@ -1,0 +1,5 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/enrollhub}
+    username: ${DB_USER:enrollhub}
+    password: ${DB_PASSWORD:enrollhub}

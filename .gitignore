@@ -1,0 +1,9 @@
+target/
+*.log
+.idea/
+*.iml
+.vscode/
+nbproject/private/
+nb-configuration.xml
+.DS_Store
+.env

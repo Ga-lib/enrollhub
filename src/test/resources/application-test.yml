@@ -1,0 +1,5 @@
+app:
+  seed-demo-data: false
+logging:
+  level:
+    root: WARN

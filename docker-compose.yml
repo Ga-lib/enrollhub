@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: enrollhub
+      POSTGRES_USER: enrollhub
+      POSTGRES_PASSWORD: enrollhub
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U enrollhub"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      DB_URL: jdbc:postgresql://db:5432/enrollhub
+      DB_USER: enrollhub
+      DB_PASSWORD: enrollhub
+      # replace for any real deployment: openssl rand -base64 48
+      APP_JWT_SECRET: ZG9ja2VyLWRlbW8tc2VjcmV0LXJlcGxhY2UtbWUtYmVmb3JlLWRlcGxveWluZy0xMjM=
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:

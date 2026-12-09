@@ -1,0 +1,28 @@
+### Try the API from IntelliJ / VS Code (REST Client) or copy the curl lines in the README.
+
+### 1. Log in as the demo student
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{ "email": "student@enrollhub.dev", "password": "Student#123" }
+
+> {% client.global.set("token", response.body.accessToken); %}
+
+### 2. Open courses this term
+GET http://localhost:8080/api/courses?term=2027-SPRING&status=OPEN
+
+### 3. Enroll in CSE215 (Nadia passed CSE115, so the prerequisite is met)
+POST http://localhost:8080/api/courses/3/enrollments
+Authorization: Bearer {{token}}
+
+### 4. CSE225 is full: this one is waitlisted
+POST http://localhost:8080/api/courses/4/enrollments
+Authorization: Bearer {{token}}
+
+### 5. My timetable
+GET http://localhost:8080/api/me/schedule?term=2027-SPRING
+Authorization: Bearer {{token}}
+
+### 6. My transcript and GPA
+GET http://localhost:8080/api/me/transcript
+Authorization: Bearer {{token}}
