@@ -24,7 +24,8 @@ spring:
       write-dates-as-timestamps: false
 
 server:
-  port: 8080
+  # the hosting platform passes the port in PORT; 8080 locally
+  port: ${PORT:8080}
   error:
     include-stacktrace: never
 
