@@ -12,6 +12,14 @@ Built with **Spring Boot 3, Spring Security (JWT), Spring Data JPA, Flyway and P
 
 ![Course catalogue](docs/ui-catalogue.jpg)
 
+## Live demo
+
+**<https://enrollhub.onrender.com>** · API docs: <https://enrollhub.onrender.com/swagger-ui.html>
+
+Use the **Student**, **Instructor** or **Admin** button on the sign-in page. It runs on a free hosting plan: after
+15 minutes without visitors it sleeps, so the first request takes about a minute, and the in-memory demo data
+starts fresh each time.
+
 ## Highlights
 
 | | |
